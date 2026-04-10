@@ -1,5 +1,4 @@
 'use strict';
-// migration untuk membuat tabel Buku dengan kolom id, judul, deskripsi, tahun, kategori, status, peminjam, imageUrl, createdAt, dan updatedAt
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
