@@ -1,12 +1,24 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import { Sequelize } from "sequelize-typescript";
 import { appConfig } from "../Config/appConfig";
-import { Books } from "./models/Books.model";
-import { User } from "./models/User.model";
-
+import postRouter from "./routes/post.route";
+import { Comments } from "./models/Comments.model";
+import { Post } from "./models/Post.model";
+import commentRouter from "./routes/comment.route";
 const app = express();
-app.use(express.json());
+export const logger = (req: Request, res: Response, next: NextFunction) => {
+    console.log("REQUEST:", req.method, req.url);
+    next();
+};
+app.use(logger)
 
+// error handling
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+    console.log("Ada error", err.message);
+    res.status(500).json({ message: err.message });
+    next();
+})
+app.use(express.json());
 const sequelize = new Sequelize({
     username: appConfig.database.username,
     password: appConfig.database.password,
@@ -14,70 +26,22 @@ const sequelize = new Sequelize({
     database: appConfig.database.database,
     port: appConfig.database.port,
     dialect: "postgres",
-    models: [Books, User]
+    models: [Post, Comments]
 }
 );
-sequelize.authenticate();
-sequelize.sync;
-
-const BooksRoute = express.Router()
-
-app.use("/", BooksRoute)
-
-BooksRoute.get("/", async (req, res) => {
-    try {
-        const records = await Books.findAll() // findAll untuk mengambil semua data dari tabel Buku
-        res.json({
-            records
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: "Error occurred while fetching buku"
-        });
-    }
-});
+(async () => {
+    await sequelize.authenticate();
+    await sequelize.sync();
+})();
 
 
-BooksRoute.post("/User", async (req, res) => {
-    const payload = req.body
-    const { name } = payload
-    if(!name){
-        res.status(400).json({
-            message: "Name is required"
-        });
-    }
-    try {
-        const user = await User.create({
-            name
-        });
-        res.json({
-            record: user
-        });
-    } catch (error : any) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
-})
 
-BooksRoute.post("/Books", async (req, res) => {
-    const payload = req.body;
-    const { contoh_enum, pemilikId } = payload;
-    try {
-        const buku = await Books.create({
-            contoh_enum,
-            pemilikId
-        });
-        res.json({
-            record: buku
-        });
-    } catch (error) {
-        res.status(500).json({
-            message: "Error occurred while creating buku"
-        });
-    }
-})
+
+
+app.use("/api", postRouter)
+app.use("/api", commentRouter)
 
 app.listen(appConfig.server.port, () => {
     console.log("Server started on port 3000");
 });
+

@@ -4,14 +4,23 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('User',{
+        await queryInterface.createTable('Post',{
             id: {
                 type: Sequelize.UUID,
                 defaultValue: Sequelize.UUIDV4,
                 allowNull: false,
-                primaryKey: true
+                primaryKey: true,
             },
-            name: {
+            title: {
+                type: Sequelize.STRING,
+                allowNull: false,
+
+            },
+            content: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            username: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
@@ -22,11 +31,15 @@ module.exports = {
             updatedAt: {
                 type: Sequelize.DATE,
                 allowNull: false
+            },
+            deletedAt: {
+                type: Sequelize.DATE,
+                allowNull: true
             }
         })
 
     },
     async down(queryInterface,Sequelize){
-        await queryInterface.dropTable('User')
+        await queryInterface.dropTable('Post')
     }
 }

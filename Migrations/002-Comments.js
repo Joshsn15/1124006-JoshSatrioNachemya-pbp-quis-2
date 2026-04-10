@@ -3,24 +3,30 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('Books', {
+        await queryInterface.createTable('Comments', {
             id: {
                 type: Sequelize.UUID,
                 defaultValue: Sequelize.UUIDV4,
                 allowNull: false,
                 primaryKey: true,
             },
-           
-          
-            contoh_enum: {
-                type: Sequelize.ENUM('novel', 'komik', 'majalah'),
+
+            content: {
+                type: Sequelize.STRING,
+                allowNull: false
+            }
+            ,
+            postId: {
+                type: Sequelize.UUID,
+                defaultValue: Sequelize.UUIDV4,
                 allowNull: false,
+                references: {
+                    model: "Post",
+                    key: "id",
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE",
             },
-            status: {
-                type: Sequelize.ENUM('available', 'borrowed'),
-                allowNull: false,
-            },
-           
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,
@@ -30,12 +36,16 @@ module.exports = {
                 type: Sequelize.DATE,
                 allowNull: false,
                 defaultValue: Sequelize.NOW,
+            },
+            deletedAt: {
+                type: Sequelize.DATE,
+                allowNull: true
             }
         });
-        
+
     },
 
     async down(queryInterface, Sequelize) {
-        await queryInterface.dropTable('Buku');
+        await queryInterface.dropTable('Comments');
     }
 };
